@@ -22,7 +22,7 @@ mongoose.connect(process.env.MONGO_URI)
   .catch((err) => console.error('Connection error:', err));
 
 
-const ProfileSchema = new mongoose.Schema({
+const User_ProfileSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true
@@ -45,16 +45,41 @@ const ProfileSchema = new mongoose.Schema({
   }
 });
 
-const Profile = mongoose.model("Profile", ProfileSchema);
+const Admin_ProfileSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  password: {
+    type: String,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true
+  },
+  phone: {
+    type: String,
+    required: true
+  },
+  location: {
+    type: String,
+    required: true
+  },
+  role: 'admin'
+});
 
+const User_Profile = mongoose.model("User_Profile", User_ProfileSchema);
+const Admin_Profile = mongoose.model("Admin_Profile", Admin_ProfileSchema);
 
+// ================================================================User's Routes============================================================
 app.post('/api/signup', async (req, res) => {
   try {
 
     const { name, password, email, phone, location } = req.body;
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const newProfile = await Profile.create({
+    const newUser_Profile = await User_Profile.create({
       name,
       password: hashedPassword,
       email,
@@ -64,7 +89,7 @@ app.post('/api/signup', async (req, res) => {
 
     res.status(201).json({
       success: true,
-      data: newProfile,
+      data: newUser_Profile,
       hashed_Password: hashedPassword
     })
 
@@ -81,7 +106,7 @@ app.post('/api/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await Profile.findOne({ email });
+    const user = await User_Profile.findOne({ email });
     const ismatch = await bcrypt.compare(password, user.password)
 
 
@@ -111,7 +136,7 @@ app.post('/api/change_password', async (req, res) => {
   try {
     const { email, currentPassword, newPassword } = req.body;
 
-    const user = await Profile.findOne({ email });
+    const user = await User_Profile.findOne({ email });
 
     if (!user) {
       return res.status(401).json({ message: "Invalid emial or password!" });
@@ -125,7 +150,7 @@ app.post('/api/change_password', async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    await Profile.updateOne({ email }, { $set: { password: hashedPassword } })
+    await User_Profile.updateOne({ email }, { $set: { password: hashedPassword } })
 
     const checking = await bcrypt.compare(currentPassword, user.password)
 
@@ -148,16 +173,16 @@ app.post('/api/update_profile', async (req, res) => {
   try {
     const { name, email, phone, location } = req.body;
 
-    const user = await Profile.findOne({ email });
+    const user = await User_Profile.findOne({ email });
 
     if (!user) {
       return res.status(401).json({ message: "Invalid user" });
     }
 
-    await Profile.updateMany({ email }, { $set: { name, email, phone, location } })
+    await User_Profile.updateMany({ email }, { $set: { name, email, phone, location } })
 
     res.status(200).json({
-      message: "Profile updated successfull",
+      message: "User_Profile updated successfull",
     })
 
   } catch (error) {
@@ -171,13 +196,13 @@ app.post('/api/delete_profile', async (req, res) => {
   try {
     const { name, email } = req.body;
 
-    const user = await Profile.findOne({ email });
+    const user = await User_Profile.findOne({ email });
 
     if (!user) {
       return res.status(401).json({ message: "User didn't found" });
     }
 
-    await Profile.deleteOne({ email })
+    await User_Profile.deleteOne({ email })
     res.status(200).json({
       message: "User deleted successfully",
     })
@@ -187,12 +212,22 @@ app.post('/api/delete_profile', async (req, res) => {
   }
 
 })
-
+// =====================================================Admin Routes===================================================================
 
 app.post('/api/admin/login', async (req, res) => {
   try {
     const { email, password } = req.body
-    
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const newAdmin_Profile = await User_Profile.create({
+      name: "vishal",
+      password: hashedPassword,
+      email: "codewithvishal001@gmail.com",
+      phone: "1234567890",
+      location: "Delhi India"
+    });
+
     if (
       email === 'admin@gmail.com' &&
       password === 'Admin@123'
@@ -200,19 +235,15 @@ app.post('/api/admin/login', async (req, res) => {
       return res.status(200).json({
         success: true,
         message: 'Admin login successful',
-        admin: {
-          name: 'Administrator',
-          email: email,
-          role: 'admin'
-        }
+        admin: newAdmin_Profile
       })
     }
-    
+
     res.status(401).json({
       success: false,
       message: 'Invalid admin credentials'
     })
-    
+
   } catch (error) {
     res.status(500).json({
       message: error.message
@@ -220,6 +251,28 @@ app.post('/api/admin/login', async (req, res) => {
   }
 })
 
+
+app.post('/api/admin/update_profile', async (req, res) => {
+  try {
+    const { name, email, phone, location } = req.body;
+
+    const Admin = await Admin_Profile.findOne({ email });
+
+    if (!Admin) {
+      return res.status(401).json({ message: "Invalid Credentials" });
+    }
+
+    await Admin_Profile.updateMany({ email }, { $set: { name, phone, location } })
+
+    res.status(200).json({
+      message: "User_Profile updated successfull",
+    })
+
+  } catch (error) {
+    return res.status(500).json({ message: "update failed" })
+  }
+
+})
 
 app.get('/api/admin/dashboard', async (req, res) => {
   try {
@@ -243,6 +296,8 @@ app.get('/api/admin/dashboard', async (req, res) => {
 })
 
 
+
+// =================================================================Server checking routes=====================================================
 app.get('/api/status', (req, res) => {
   res.json({ message: 'Server is running and connected to DB!' });
 });
