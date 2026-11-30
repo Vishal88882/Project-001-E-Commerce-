@@ -86,7 +86,7 @@ const ShippingDetails = () => {
           </div>
 
           <p className="mt-6 text-sm font-bold uppercase tracking-[0.25em] text-purple-600 dark:text-purple-400">
-            RajYadav Delivery
+            MARTYadav Delivery
           </p>
 
           <h1 className="mt-3 text-4xl font-black sm:text-5xl lg:text-6xl">

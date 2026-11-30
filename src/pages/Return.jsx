@@ -85,7 +85,7 @@ const Return = () => {
           </div>
 
           <p className="mt-6 text-sm font-bold uppercase tracking-[0.25em] text-purple-600 dark:text-purple-400">
-            RajYadav Returns
+            MARTYadav Returns
           </p>
 
           <h1 className="mt-3 text-4xl font-black sm:text-5xl lg:text-6xl">
@@ -97,7 +97,7 @@ const Return = () => {
 
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-gray-500 dark:text-gray-400 sm:text-base">
             We want you to be happy with your purchase. Learn how returns,
-            exchanges and refunds work at RajYadav.
+            exchanges and refunds work at MARTYadav.
           </p>
 
         </div>

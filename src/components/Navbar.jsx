@@ -19,7 +19,7 @@ const Navbar = () => {
     <div className='bg-white h-16 w-full mt-0 ml-0 dark:bg-black dark:border-b-2 dark:border-b-red-600 dark:text-white sticky top-0 left-0 z-50 flex justify-between items-center gap-4 text-black font-bold' id="Navbar-Container">
       <div className='flex justify-between ml-8 gap-4 items-center'>
         <div>
-          <Link to={"/"}><h1 className='text-3xl font-black'><span className='text-red-600 font-black'>R</span>AJ</h1></Link>
+          <Link to={"/"}><h1 className='text-3xl font-black'><span className='text-red-600 font-black'>MA</span>RT</h1></Link>
         </div>
       </div>
       <div>

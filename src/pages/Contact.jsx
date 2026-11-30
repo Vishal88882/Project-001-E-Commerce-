@@ -27,7 +27,7 @@ const Contact = () => {
           <div className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg">
 
             <h2 className="text-2xl font-black mb-6">
-              RAJ YADAV
+              MART YADAV
             </h2>
 
             <p className="text-gray-600 dark:text-gray-400 mb-8">
@@ -42,7 +42,7 @@ const Contact = () => {
                 <div>
                   <p className="text-sm text-gray-500">Email</p>
                   <p className="font-bold">
-                    rajyadav12556@gmail.com
+                    martyadav12556@gmail.com
                   </p>
                 </div>
               </div>

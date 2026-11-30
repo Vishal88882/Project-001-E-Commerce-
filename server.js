@@ -169,7 +169,7 @@ app.post('/api/update_profile', async (req, res) => {
 
 app.post('/api/delete_profile', async (req, res) => {
   try {
-    const { name, email} = req.body;
+    const { name, email } = req.body;
 
     const user = await Profile.findOne({ email });
 
@@ -187,6 +187,61 @@ app.post('/api/delete_profile', async (req, res) => {
   }
 
 })
+
+
+app.post('/api/admin/login', async (req, res) => {
+  try {
+    const { email, password } = req.body
+    
+    if (
+      email === 'admin@gmail.com' &&
+      password === 'Admin@123'
+    ) {
+      return res.status(200).json({
+        success: true,
+        message: 'Admin login successful',
+        admin: {
+          name: 'Administrator',
+          email: email,
+          role: 'admin'
+        }
+      })
+    }
+    
+    res.status(401).json({
+      success: false,
+      message: 'Invalid admin credentials'
+    })
+    
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    })
+  }
+})
+
+
+app.get('/api/admin/dashboard', async (req, res) => {
+  try {
+
+    res.status(200).json({
+      admin: {
+        name: 'Admin',
+        email: 'admin@gmail.com',
+        role: 'admin'
+      },
+      products: [],
+      orders: [],
+      customers: []
+    })
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    })
+  }
+})
+
 
 app.get('/api/status', (req, res) => {
   res.json({ message: 'Server is running and connected to DB!' });

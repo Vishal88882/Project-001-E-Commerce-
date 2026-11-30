@@ -104,7 +104,7 @@ const Help = () => {
         <div className="mx-auto max-w-4xl text-center">
 
           <span className="rounded-full border border-purple-200 bg-purple-50 px-4 py-2 text-xs font-bold uppercase tracking-widest text-purple-600 dark:border-purple-500/20 dark:bg-purple-500/10 dark:text-purple-400">
-            RajYadav Support
+            MARTYadav Support
           </span>
 
           <h1 className="mt-7 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">

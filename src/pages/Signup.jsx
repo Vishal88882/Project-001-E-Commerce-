@@ -54,7 +54,7 @@ const Signup = () => {
                 type="text"
                 name="name"
                 required
-                placeholder="Raj Yadav"
+                placeholder="MART Yadav"
                 value={formData.name}
                 onChange={handleChange}
                 className="w-full bg-transparent outline-none"
@@ -71,7 +71,7 @@ const Signup = () => {
                 type="email"
                 name="email"
                 required
-                placeholder="rajyadav12556@gmail.com"
+                placeholder="martyadav12556@gmail.com"
                 value={formData.email}
                 onChange={handleChange}
                 className="w-full bg-transparent outline-none"

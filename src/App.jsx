@@ -5,6 +5,7 @@ import Products from './pages/Products'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Cart from './pages/Cart'
+import Admin from './pages/Admin'
 import Profile from './pages/Profile'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -28,6 +29,7 @@ const App = () => {
       />
        <Routes>
          <Route path = "/" element = {<Home />} />
+         <Route path="/admin" element={<Admin />} />
          <Route path = "/products" element = {<Products />} />
          <Route path = "/about" element = {< About />} />
          <Route path = "/contact" element = {<Contact />} />
