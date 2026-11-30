@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { User, Mail, Phone, MapPin, Edit3, Save, Lock, Eye, EyeOff, LogOut, Trash } from 'lucide-react'
 
 const Profile = () => {
@@ -8,7 +8,7 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
+  const [message, setMessage] = useState('')
 
   const [loginData, setLoginData] = useState({
     email: '',
@@ -25,11 +25,11 @@ const Profile = () => {
   })
 
   const [profileData, setProfileData] = useState({
-    name: 'Jhon Doe',
-    email: 'jhondoe@gmail.com',
-    phone: '1234567890',
-    location: 'Delhi, India',
-    bio: 'Building clean and functional web applications.',
+    name: '',
+    email: '',
+    phone: '',
+    location: '',
+    bio: '',
   })
 
   const [passwords, setPasswords] = useState({
@@ -38,9 +38,33 @@ const Profile = () => {
     confirmPassword: '',
   })
 
+  useEffect(() => {
+    const savedLogin = localStorage.getItem('isUserLoggedIn')
+    const savedProfile = localStorage.getItem('userProfileData')
+    if (savedLogin === 'true' && savedProfile) {
+      setProfileData(JSON.parse(savedProfile))
+      setIsLoggedIn(true)
+    }
+  }, [])
+
+  const applyProfileData = (resData, fallbackFormData = {}) => {
+    const user = resData?.user || resData?.data || resData || {}
+    const merged = {
+      name: user.name || fallbackFormData.name || '',
+      email: user.email || fallbackFormData.email || '',
+      phone: user.phone || fallbackFormData.phone || '',
+      location: user.location || fallbackFormData.location || '',
+      bio: user.bio || fallbackFormData.bio || '',
+    }
+    setProfileData(merged)
+    localStorage.setItem('isUserLoggedIn', 'true')
+    localStorage.setItem('userProfileData', JSON.stringify(merged))
+  }
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault()
-    setError('');
+    setError('')
+    setMessage('')
 
     try {
       setLoading(true)
@@ -59,33 +83,29 @@ const Profile = () => {
       const data = await response.json()
 
       if (!response.ok) {
-        setError("Error occured")
-        return;
-      }
-      if (data.user) {
-        setProfileData((prev) => ({
-          ...prev,
-          name: data.user.name || prev.name,
-          email: data.user.email || prev.email,
-          phone: data.user.phone || prev.phone,
-          location: data.user.location || prev.location,
-        }))
+        setError(data.message || 'Login failed')
+        return
       }
 
+      applyProfileData(data, { email: loginData.email })
       setIsLoggedIn(true)
     } catch (err) {
       setError(err.message)
+    } finally {
+      setLoading(false)
     }
   }
 
-
   const handleSignupSubmit = async (e) => {
     e.preventDefault()
-    setError('');
-    if (signupData.password != signupData.confirmPassword) {
-      setError("password doesn't match");
-      return;
+    setError('')
+    setMessage('')
+
+    if (signupData.password !== signupData.confirmPassword) {
+      setError("Password doesn't match")
+      return
     }
+
     try {
       setLoading(true)
       const response = await fetch('http://localhost:5000/api/signup', {
@@ -106,10 +126,11 @@ const Profile = () => {
       const data = await response.json()
 
       if (!response.ok) {
-        setError("Error occured")
-        return;
+        setError(data.message || 'Signup failed')
+        return
       }
 
+      applyProfileData(data, signupData)
       setIsLoggedIn(true)
     } catch (err) {
       setError(err.message)
@@ -118,20 +139,39 @@ const Profile = () => {
     }
   }
 
-  const handleLogout = async () => {
+  const resetLocalSession = () => {
+    localStorage.removeItem('isUserLoggedIn')
+    localStorage.removeItem('userProfileData')
     setIsLoggedIn(false)
     setIsEditing(false)
     setAuthMode('login')
-
+    setProfileData({
+      name: '',
+      email: '',
+      phone: '',
+      location: '',
+      bio: '',
+    })
+    setPasswords({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    })
   }
 
-  const handleDeleteUser = async (e) => {
+  const handleLogout = async () => {
+    resetLocalSession()
+  }
 
-    setError('');
+  const handleDeleteUser = async () => {
+    setError('')
+    setMessage('')
+
     if (!isLoggedIn) {
-      setError("Loggin first");
-      return;
+      setError('Login first')
+      return
     }
+
     try {
       setLoading(true)
       const response = await fetch('http://localhost:5000/api/delete_profile', {
@@ -149,40 +189,36 @@ const Profile = () => {
       const data = await response.json()
 
       if (!response.ok) {
-        setError("Error occured")
-        return;
+        setError(data.message || 'Delete failed')
+        return
       }
 
+      resetLocalSession()
     } catch (err) {
       setError(err.message)
     } finally {
-
-      setIsLoggedIn(false)
-      setIsEditing(false)
-      setAuthMode('login')
-      setProfileData(null)
-      setIsLoggedIn(false)
-      setEmail('')
-      setPasswords('')
+      setLoading(false)
     }
   }
 
   const handleProfileChange = (e) => {
-    setProfileData({ ...profileData, [e.target.name]: e.target.value })
+    setProfileData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   const handlePasswordChange = (e) => {
-    setPasswords({ ...passwords, [e.target.name]: e.target.value })
+    setPasswords((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   const handleSaveProfile = async (e) => {
     e.preventDefault()
+    setError('')
+    setMessage('')
 
-    setError('');
     if (!isLoggedIn) {
-      setError("Loggin first");
-      return;
+      setError('Login first')
+      return
     }
+
     try {
       setLoading(true)
       const response = await fetch('http://localhost:5000/api/update_profile', {
@@ -195,34 +231,46 @@ const Profile = () => {
           name: profileData.name,
           email: profileData.email,
           phone: profileData.phone,
-          location: profileData.location
+          location: profileData.location,
+          bio: profileData.bio,
         }),
       })
 
       const data = await response.json()
 
       if (!response.ok) {
-        setError("Error occured")
-        return;
+        setError(data.message || 'Update failed')
+        return
       }
 
-      setIsLoggedIn(true)
+      const updatedUser = data?.user || data?.data || {}
+      const updated = { ...profileData, ...updatedUser }
+      setProfileData(updated)
+      localStorage.setItem('userProfileData', JSON.stringify(updated))
+      setIsEditing(false)
+      setMessage('Profile updated')
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
-
-    setIsEditing(false)
   }
 
   const handleUpdatePassword = async (e) => {
     e.preventDefault()
-    setError('');
+    setError('')
+    setMessage('')
+
     if (!isLoggedIn) {
-      setError("Loggin first");
-      return;
+      setError('Login first')
+      return
     }
+
+    if (passwords.newPassword !== passwords.confirmPassword) {
+      setError('Passwords do not match')
+      return
+    }
+
     try {
       setLoading(true)
       const response = await fetch('http://localhost:5000/api/change_password', {
@@ -241,19 +289,18 @@ const Profile = () => {
       const data = await response.json()
 
       if (!response.ok) {
-        setError("Error occured")
-        return;
+        setError(data.message || 'Password update failed')
+        return
       }
 
-      setIsLoggedIn(true)
+      setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      setMessage('Password updated')
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
-    setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' })
   }
-
 
   if (!isLoggedIn) {
     return (
@@ -275,13 +322,13 @@ const Profile = () => {
           </div>
 
           {authMode === 'login' ? (
-
             <form
               onSubmit={handleLoginSubmit}
               className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg space-y-5"
             >
+              {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
+
               <div>
-                {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
                 <label className="text-sm text-gray-500 block mb-1">Email Address</label>
                 <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
                   <Mail className="w-5 h-5 text-red-600 shrink-0" />
@@ -320,9 +367,10 @@ const Profile = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2"
+                disabled={loading}
+                className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2 disabled:opacity-60"
               >
-                Login
+                {loading ? 'Logging in...' : 'Login'}
               </button>
 
               <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
@@ -341,8 +389,9 @@ const Profile = () => {
               onSubmit={handleSignupSubmit}
               className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg space-y-5"
             >
+              {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
+
               <div>
-                {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
                 <label className="text-sm text-gray-500 block mb-1">Full Name</label>
                 <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
                   <User className="w-5 h-5 text-red-600 shrink-0" />
@@ -442,9 +491,10 @@ const Profile = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2"
+                disabled={loading}
+                className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2 disabled:opacity-60"
               >
-                Sign Up
+                {loading ? 'Signing up...' : 'Sign Up'}
               </button>
 
               <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
@@ -461,7 +511,6 @@ const Profile = () => {
           )}
         </div>
       </div>
-
     )
   }
 
@@ -478,6 +527,8 @@ const Profile = () => {
           <p className="mt-3 text-gray-500 dark:text-gray-400">
             Manage your personal information and account security.
           </p>
+          {error && <p className="text-red-600 text-sm font-bold mt-2">{error}</p>}
+          {message && <p className="text-green-600 text-sm font-bold mt-2">{message}</p>}
         </div>
 
         <div className="grid md:grid-cols-3 gap-8">
@@ -498,6 +549,7 @@ const Profile = () => {
             </p>
 
             <button
+              type="button"
               onClick={() => setIsEditing(!isEditing)}
               className="mt-6 w-full py-2.5 rounded-lg border border-red-600 text-red-600 font-bold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-2"
             >
@@ -506,6 +558,7 @@ const Profile = () => {
             </button>
 
             <button
+              type="button"
               onClick={handleLogout}
               className="mt-3 w-full py-2.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 font-bold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-2"
             >
@@ -514,8 +567,10 @@ const Profile = () => {
             </button>
 
             <button
+              type="button"
               onClick={handleDeleteUser}
-              className="mt-3 w-full py-2.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 font-bold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-2"
+              disabled={loading}
+              className="mt-3 w-full py-2.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 font-bold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <Trash className="w-4 h-4" />
               Delete Profile
@@ -610,7 +665,8 @@ const Profile = () => {
                 {isEditing && (
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition flex items-center justify-center gap-2"
+                    disabled={loading}
+                    className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition flex items-center justify-center gap-2 disabled:opacity-60"
                   >
                     <Save className="w-5 h-5" />
                     Save Changes
@@ -662,7 +718,8 @@ const Profile = () => {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition"
+                  disabled={loading}
+                  className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition disabled:opacity-60"
                 >
                   Update Password
                 </button>
@@ -674,4 +731,5 @@ const Profile = () => {
     </div>
   )
 }
+
 export default Profile

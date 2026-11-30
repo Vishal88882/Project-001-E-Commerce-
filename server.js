@@ -62,11 +62,18 @@ const Admin_ProfileSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  admin_code:{
+    type:String,
+    required:true
+  },
   location: {
     type: String,
     required: true
   },
-  role: 'admin'
+  role: {
+    type: String,
+    default: 'admin'
+  }
 });
 
 const User_Profile = mongoose.model("User_Profile", User_ProfileSchema);
@@ -214,51 +221,84 @@ app.post('/api/delete_profile', async (req, res) => {
 })
 // =====================================================Admin Routes===================================================================
 
-app.post('/api/admin/login', async (req, res) => {
+
+app.post('/api/admin/signup', async (req, res) => {
   try {
-    const { email, password } = req.body
 
-    const hashedPassword = await bcrypt.hash(password, 12);
+    const { name, password, email, phone, location, admin_code } = req.body;
 
-    const newAdmin_Profile = await User_Profile.create({
-      name: "vishal",
-      password: hashedPassword,
-      email: "codewithvishal001@gmail.com",
-      phone: "1234567890",
-      location: "Delhi India"
-    });
-
-    if (
-      email === 'admin@gmail.com' &&
-      password === 'Admin@123'
-    ) {
-      return res.status(200).json({
-        success: true,
-        message: 'Admin login successful',
-        admin: newAdmin_Profile
-      })
+    if (admin_code != "alphanumeric123") {
+      return res.status(401).json({ message: "Access Denied" });
     }
 
-    res.status(401).json({
-      success: false,
-      message: 'Invalid admin credentials'
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const hashedadmin_code = await bcrypt.hash(admin_code, 12);
+
+    const newAdmin_Profile = await Admin_Profile.create({
+      name,
+      password: hashedPassword,
+      email,
+      phone,
+      location,
+      admin_code:hashedadmin_code,
+    });
+
+    res.status(201).json({
+      success: true,
+      data: newAdmin_Profile,
+      hashed_Password: hashedPassword,
+      hashed_admin_code: hashedadmin_code
     })
 
-  } catch (error) {
-    res.status(500).json({
+  }
+  catch (error) {
+    res.status(400).json({
+      success: false,
       message: error.message
     })
   }
 })
 
 
+app.post('/api/admin/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const admin = await Admin_Profile.findOne({ email });
+    const ismatch = await bcrypt.compare(password, admin.password)
+
+
+    if (!admin) {
+      return res.status(401).json({ message: "Invalid emial or password!" });
+    }
+    if (!ismatch) {
+      return res.status(401).json({ message: "Invalid email or password" })
+    }
+
+    res.status(200).json({
+      message: "loggin successfull",
+      user: {
+        name: admin.name,
+        email: admin.email,
+        phone: admin.phone,
+        location: admin.location,
+      },
+    })
+  } catch (error) {
+    return res.status(500).json({ message: "login failed" })
+  }
+
+})
+
+
+
 app.post('/api/admin/update_profile', async (req, res) => {
   try {
     const { name, email, phone, location } = req.body;
 
-    const Admin = await Admin_Profile.findOne({ email });
+    const admin = await Admin_Profile.findOne({ email });
 
-    if (!Admin) {
+    if (!admin) {
       return res.status(401).json({ message: "Invalid Credentials" });
     }
 
@@ -274,28 +314,38 @@ app.post('/api/admin/update_profile', async (req, res) => {
 
 })
 
-app.get('/api/admin/dashboard', async (req, res) => {
+
+app.post('/api/admin/change_password', async (req, res) => {
   try {
+    const { email, currentPassword, newPassword } = req.body;
+
+    const admin = await Admin_Profile.findOne({ email });
+
+    if (!admin) {
+      return res.status(401).json({ message: "Invalid emial or password!" });
+    }
+
+    const ismatch = await bcrypt.compare(currentPassword, admin.password)
+
+    if (!ismatch) {
+      return res.status(401).json({ message: "Invalid email or password" })
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    await Admin_Profile.updateOne({ email }, { $set: { password: hashedPassword } })
+
+    const checking = await bcrypt.compare(currentPassword, admin.password)
 
     res.status(200).json({
-      admin: {
-        name: 'Admin',
-        email: 'admin@gmail.com',
-        role: 'admin'
-      },
-      products: [],
-      orders: [],
-      customers: []
+      message: "password changed",
     })
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    })
+    return res.status(500).json({ message: "update failed" })
   }
+
 })
-
-
 
 // =================================================================Server checking routes=====================================================
 app.get('/api/status', (req, res) => {
