@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 5000;
 app.use(express.json());
 app.use(
   cors({
-    origin: 'http://localhost:5173', // apne frontend ka URL daalein (jaise 5173 ya 3000)
+    origin: 'http://localhost:5173',
     credentials: true,
   })
 )
