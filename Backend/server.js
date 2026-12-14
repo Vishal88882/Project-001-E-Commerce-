@@ -219,6 +219,7 @@ app.post('/api/delete_profile', async (req, res) => {
   }
 
 })
+
 // =====================================================Admin Routes===================================================================
 
 
@@ -292,6 +293,7 @@ app.post('/api/admin/login', async (req, res) => {
 
 
 
+// MCV structure
 app.post('/api/admin/update_profile', async (req, res) => {
   try {
     const { name, email, phone, location } = req.body;
