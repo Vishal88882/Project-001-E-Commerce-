@@ -1,28 +1,15 @@
-import React, { useState, useEffect } from 'react'
-import { User, Mail, Phone, MapPin, Edit3, Save, Lock, Eye, EyeOff, LogOut, Trash } from 'lucide-react'
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { User, Mail, Phone, MapPin, Edit3, Save, Lock, Eye, EyeOff, LogOut, Trash } from 'lucide-react';
 
 const Profile = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [authMode, setAuthMode] = useState('login')
-  const [showPassword, setShowPassword] = useState(false)
-  const [isEditing, setIsEditing] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
-
-  const [loginData, setLoginData] = useState({
-    email: '',
-    password: '',
-  })
-
-  const [signupData, setSignupData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    location: '',
-    password: '',
-    confirmPassword: '',
-  })
+  const { user, isLoggedIn, logout, deleteAccount, updateProfile, updatePassword } = useAuth();
+  const navigate = useNavigate();
+  const [isEditing, setIsEditing] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
 
   const [profileData, setProfileData] = useState({
     name: '',
@@ -30,186 +17,65 @@ const Profile = () => {
     phone: '',
     location: '',
     bio: '',
-  })
+  });
 
   const [passwords, setPasswords] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
-  })
+  });
 
   useEffect(() => {
-    const savedLogin = localStorage.getItem('isUserLoggedIn')
-    const savedProfile = localStorage.getItem('userProfileData')
-    if (savedLogin === 'true' && savedProfile) {
-      setProfileData(JSON.parse(savedProfile))
-      setIsLoggedIn(true)
-    }
-  }, [])
-
-  const applyProfileData = (resData, fallbackFormData = {}) => {
-    const user = resData?.user || resData?.data || resData || {}
-    const merged = {
-      name: user.name || fallbackFormData.name || '',
-      email: user.email || fallbackFormData.email || '',
-      phone: user.phone || fallbackFormData.phone || '',
-      location: user.location || fallbackFormData.location || '',
-      bio: user.bio || fallbackFormData.bio || '',
-    }
-    setProfileData(merged)
-    localStorage.setItem('isUserLoggedIn', 'true')
-    localStorage.setItem('userProfileData', JSON.stringify(merged))
-  }
-
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setMessage('')
-
-    try {
-      setLoading(true)
-      const response = await fetch('http://localhost:5000/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          email: loginData.email,
-          password: loginData.password,
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.message || 'Login failed')
-        return
-      }
-
-      applyProfileData(data, { email: loginData.email })
-      setIsLoggedIn(true)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleSignupSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setMessage('')
-
-    if (signupData.password !== signupData.confirmPassword) {
-      setError("Password doesn't match")
-      return
+    if (!isLoggedIn) {
+      navigate('/login');
+      return;
     }
 
-    try {
-      setLoading(true)
-      const response = await fetch('http://localhost:5000/api/signup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          name: signupData.name,
-          email: signupData.email,
-          phone: signupData.phone,
-          location: signupData.location,
-          password: signupData.password,
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.message || 'Signup failed')
-        return
-      }
-
-      applyProfileData(data, signupData)
-      setIsLoggedIn(true)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+    if (user) {
+      setProfileData({
+        name: user.name || user.username || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        location: user.location || '',
+        bio: user.bio || '',
+      });
     }
-  }
+  }, [isLoggedIn, user, navigate]);
 
-  const resetLocalSession = () => {
-    localStorage.removeItem('isUserLoggedIn')
-    localStorage.removeItem('userProfileData')
-    setIsLoggedIn(false)
-    setIsEditing(false)
-    setAuthMode('login')
-    setProfileData({
-      name: '',
-      email: '',
-      phone: '',
-      location: '',
-      bio: '',
-    })
-    setPasswords({
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
-    })
-  }
+  const handleLogout = () => {
+    setIsEditing(false);
+    logout();
+    navigate('/login');
+  };
 
-  const handleLogout = async () => {
-    resetLocalSession()
-  }
 
   const handleDeleteUser = async () => {
-    setError('')
-    setMessage('')
+    setError('');
+    setMessage('');
 
     if (!isLoggedIn) {
-      setError('Login first')
-      return
+      setError('Login first');
+      return;
     }
 
-    try {
-      setLoading(true)
-      const response = await fetch('http://localhost:5000/api/delete_profile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          email: profileData.email,
-          name: profileData.name,
-        }),
-      })
+    const confirmed = window.confirm('Are you sure you want to delete your account?');
+    if (!confirmed) return;
 
-      const data = await response.json()
+    setLoading(true);
+    const success = await deleteAccount();
+    setLoading(false);
 
-      if (!response.ok) {
-        setError(data.message || 'Delete failed')
-        return
-      }
-
-      resetLocalSession()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+    if (success) {
+      navigate('/signup');
     }
-  }
+  };
+
 
   const handleProfileChange = (e) => {
     setProfileData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  const handlePasswordChange = (e) => {
-    setPasswords((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  const handleSaveProfile = async (e) => {
+  const handleUpdateProfile = async (e) => {
     e.preventDefault()
     setError('')
     setMessage('')
@@ -218,42 +84,13 @@ const Profile = () => {
       setError('Login first')
       return
     }
-
-    try {
-      setLoading(true)
-      const response = await fetch('http://localhost:5000/api/update_profile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          name: profileData.name,
-          email: profileData.email,
-          phone: profileData.phone,
-          location: profileData.location,
-          bio: profileData.bio,
-        }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.message || 'Update failed')
-        return
-      }
-
-      const updatedUser = data?.user || data?.data || {}
-      const updated = { ...profileData, ...updatedUser }
-      setProfileData(updated)
-      localStorage.setItem('userProfileData', JSON.stringify(updated))
-      setIsEditing(false)
+    setLoading(true);
+    const success = await updateProfile(profileData);
+    if (success) {
       setMessage('Profile updated')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
     }
+    setIsEditing(false)
+    setLoading(false);
   }
 
   const handleUpdatePassword = async (e) => {
@@ -271,247 +108,18 @@ const Profile = () => {
       return
     }
 
-    try {
-      setLoading(true)
-      const response = await fetch('http://localhost:5000/api/change_password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          email: profileData.email,
-          currentPassword: passwords.currentPassword,
-          newPassword: passwords.newPassword,
-        }),
-      })
+    setLoading(true)
+    const success = await updatePassword({
+      email: profileData.email,
+      currentPassword: passwords.currentPassword,
+      newPassword: passwords.newPassword,
+    });
+    setLoading(false)
 
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.message || 'Password update failed')
-        return
-      }
-
-      setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' })
+    if (success) {
       setMessage('Password updated')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+      setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' })
     }
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <div
-        id="Auth-Container"
-        className="min-h-[85vh] w-full flex justify-center items-center px-5 py-10 text-black dark:text-white"
-      >
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl md:text-5xl font-black">
-              {authMode === 'login' ? 'Welcome ' : 'Create '}
-              <span className="text-red-600">{authMode === 'login' ? 'Back' : 'Account'}</span>
-            </h1>
-            <p className="mt-3 text-gray-500 dark:text-gray-400">
-              {authMode === 'login'
-                ? 'Log in to view and manage your profile.'
-                : 'Sign up to create your account.'}
-            </p>
-          </div>
-
-          {authMode === 'login' ? (
-            <form
-              onSubmit={handleLoginSubmit}
-              className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg space-y-5"
-            >
-              {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
-
-              <div>
-                <label className="text-sm text-gray-500 block mb-1">Email Address</label>
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                  <Mail className="w-5 h-5 text-red-600 shrink-0" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter Your Email"
-                    value={loginData.email}
-                    onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                    className="w-full bg-transparent outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm text-gray-500 block mb-1">Password</label>
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                  <Lock className="w-5 h-5 text-red-600 shrink-0" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="Enter your password"
-                    value={loginData.password}
-                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                    className="w-full bg-transparent outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-gray-500 hover:text-red-600 transition"
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2 disabled:opacity-60"
-              >
-                {loading ? 'Logging in...' : 'Login'}
-              </button>
-
-              <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
-                Don't have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => setAuthMode('signup')}
-                  className="text-red-600 font-bold hover:underline"
-                >
-                  Sign Up
-                </button>
-              </p>
-            </form>
-          ) : (
-            <form
-              onSubmit={handleSignupSubmit}
-              className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg space-y-5"
-            >
-              {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
-
-              <div>
-                <label className="text-sm text-gray-500 block mb-1">Full Name</label>
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                  <User className="w-5 h-5 text-red-600 shrink-0" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter your name"
-                    value={signupData.name}
-                    onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
-                    className="w-full bg-transparent outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm text-gray-500 block mb-1">Email Address</label>
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                  <Mail className="w-5 h-5 text-red-600 shrink-0" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter your Email"
-                    value={signupData.email}
-                    onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
-                    className="w-full bg-transparent outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm text-gray-500 block mb-1">Phone</label>
-                  <div className="flex items-center gap-2 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                    <Phone className="w-4 h-4 text-red-600 shrink-0" />
-                    <input
-                      type="tel"
-                      required
-                      placeholder="8512894608"
-                      value={signupData.phone}
-                      onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
-                      className="w-full bg-transparent outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-sm text-gray-500 block mb-1">Location</label>
-                  <div className="flex items-center gap-2 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                    <MapPin className="w-4 h-4 text-red-600 shrink-0" />
-                    <input
-                      type="text"
-                      placeholder="Delhi, India"
-                      value={signupData.location}
-                      onChange={(e) => setSignupData({ ...signupData, location: e.target.value })}
-                      className="w-full bg-transparent outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm text-gray-500 block mb-1">Password</label>
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                  <Lock className="w-5 h-5 text-red-600 shrink-0" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="Create a password"
-                    value={signupData.password}
-                    onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
-                    className="w-full bg-transparent outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-gray-500 hover:text-red-600 transition"
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm text-gray-500 block mb-1">Confirm Password</label>
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
-                  <Lock className="w-5 h-5 text-red-600 shrink-0" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="Confirm your password"
-                    value={signupData.confirmPassword}
-                    onChange={(e) => setSignupData({ ...signupData, confirmPassword: e.target.value })}
-                    className="w-full bg-transparent outline-none"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2 disabled:opacity-60"
-              >
-                {loading ? 'Signing up...' : 'Sign Up'}
-              </button>
-
-              <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => setAuthMode('login')}
-                  className="text-red-600 font-bold hover:underline"
-                >
-                  Login
-                </button>
-              </p>
-            </form>
-          )}
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -579,7 +187,7 @@ const Profile = () => {
 
           <div className="md:col-span-2 space-y-8">
             <form
-              onSubmit={handleSaveProfile}
+              onSubmit={handleUpdateProfile}
               className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg"
             >
               <div className="flex justify-between items-center mb-6">
@@ -692,7 +300,7 @@ const Profile = () => {
                   name="currentPassword"
                   placeholder="Current Password"
                   value={passwords.currentPassword}
-                  onChange={handlePasswordChange}
+                  onChange={(e) => setPasswords((prev) => ({ ...prev, [e.target.name]: e.target.value }))}
                   className="w-full p-3 rounded-lg outline-none border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
                 />
 
@@ -702,7 +310,7 @@ const Profile = () => {
                     name="newPassword"
                     placeholder="New Password"
                     value={passwords.newPassword}
-                    onChange={handlePasswordChange}
+                    onChange={(e) => setPasswords((prev) => ({ ...prev, [e.target.name]: e.target.value }))}
                     className="w-full p-3 rounded-lg outline-none border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
                   />
 
@@ -711,7 +319,7 @@ const Profile = () => {
                     name="confirmPassword"
                     placeholder="Confirm New Password"
                     value={passwords.confirmPassword}
-                    onChange={handlePasswordChange}
+                    onChange={(e) => setPasswords((prev) => ({ ...prev, [e.target.name]: e.target.value }))}
                     className="w-full p-3 rounded-lg outline-none border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
                   />
                 </div>

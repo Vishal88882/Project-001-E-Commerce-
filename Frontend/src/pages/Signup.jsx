@@ -1,10 +1,17 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { useAuth } from '../context/AuthContext';
 import { User, Mail, Phone, MapPin, Lock, Eye, EyeOff } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 
 const Signup = () => {
-  const [showPassword, setShowPassword] = useState(false)
 
-  const [formData, setFormData] = useState({
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [message, setMessage] = useState("")
+
+
+  const [signupData, setSignupData] = useState({
     name: '',
     email: '',
     phone: '',
@@ -13,67 +20,80 @@ const Signup = () => {
     confirmPassword: '',
   })
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
+  const { signup } = useAuth();
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSignupSubmit = async (e) => {
     e.preventDefault()
-    
-    console.log('Signup Data:', formData)
+    setError('')
+    setMessage('')
+
+    if (signupData.password !== signupData.confirmPassword) {
+      setError("Password doesn't match")
+      return
+    }
+
+    const success = await signup({
+      name: signupData.name,
+      email: signupData.email,
+      phone: signupData.phone,
+      location: signupData.location,
+      password: signupData.password,
+    })
+
+    setLoading(false);
+
+    if (success) {
+      navigate('/profile');
+    }
+
   }
 
   return (
-    <div
-      id="Signup-Container"
+    <> <div
+      id="Auth-Container"
       className="min-h-[85vh] w-full flex justify-center items-center px-5 py-10 text-black dark:text-white"
     >
-      <div className="w-full max-w-lg">
-        
-      
+      <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-black">
-            Create <span className="text-red-600">Account</span>
+          <h1 className="text-4xl md:text-5xl font-black">Create
+            <span className="text-red-600"> Account</span>
           </h1>
           <p className="mt-3 text-gray-500 dark:text-gray-400">
-            Join us today. Enter your details below to get started.
+            Sign up to create and manage your profile.
           </p>
         </div>
-
-  
         <form
-          onSubmit={handleSubmit}
+          onSubmit={handleSignupSubmit}
           className="rounded-2xl p-8 bg-zinc-100 dark:bg-zinc-900 shadow-lg space-y-5"
         >
-    
+          {error && <p className="text-red-600 text-sm font-bold text-center">{error}</p>}
+
           <div>
             <label className="text-sm text-gray-500 block mb-1">Full Name</label>
             <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
               <User className="w-5 h-5 text-red-600 shrink-0" />
               <input
                 type="text"
-                name="name"
                 required
-                placeholder="MART Yadav"
-                value={formData.name}
-                onChange={handleChange}
+                placeholder="Enter your name"
+                value={signupData.name}
+                onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
                 className="w-full bg-transparent outline-none"
               />
             </div>
           </div>
 
-       
           <div>
             <label className="text-sm text-gray-500 block mb-1">Email Address</label>
             <div className="flex items-center gap-3 p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800">
               <Mail className="w-5 h-5 text-red-600 shrink-0" />
               <input
                 type="email"
-                name="email"
                 required
-                placeholder="martyadav12556@gmail.com"
-                value={formData.email}
-                onChange={handleChange}
+                placeholder="Enter your Email"
+                value={signupData.email}
+                onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
                 className="w-full bg-transparent outline-none"
               />
             </div>
@@ -86,11 +106,10 @@ const Signup = () => {
                 <Phone className="w-4 h-4 text-red-600 shrink-0" />
                 <input
                   type="tel"
-                  name="phone"
                   required
                   placeholder="8512894608"
-                  value={formData.phone}
-                  onChange={handleChange}
+                  value={signupData.phone}
+                  onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
                   className="w-full bg-transparent outline-none"
                 />
               </div>
@@ -102,10 +121,9 @@ const Signup = () => {
                 <MapPin className="w-4 h-4 text-red-600 shrink-0" />
                 <input
                   type="text"
-                  name="location"
                   placeholder="Delhi, India"
-                  value={formData.location}
-                  onChange={handleChange}
+                  value={signupData.location}
+                  onChange={(e) => setSignupData({ ...signupData, location: e.target.value })}
                   className="w-full bg-transparent outline-none"
                 />
               </div>
@@ -118,11 +136,10 @@ const Signup = () => {
               <Lock className="w-5 h-5 text-red-600 shrink-0" />
               <input
                 type={showPassword ? 'text' : 'password'}
-                name="password"
                 required
                 placeholder="Create a password"
-                value={formData.password}
-                onChange={handleChange}
+                value={signupData.password}
+                onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
                 className="w-full bg-transparent outline-none"
               />
               <button
@@ -141,11 +158,10 @@ const Signup = () => {
               <Lock className="w-5 h-5 text-red-600 shrink-0" />
               <input
                 type={showPassword ? 'text' : 'password'}
-                name="confirmPassword"
                 required
                 placeholder="Confirm your password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
+                value={signupData.confirmPassword}
+                onChange={(e) => setSignupData({ ...signupData, confirmPassword: e.target.value })}
                 className="w-full bg-transparent outline-none"
               />
             </div>
@@ -153,22 +169,22 @@ const Signup = () => {
 
           <button
             type="submit"
-            className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2"
+            disabled={loading}
+            className="w-full py-3 rounded-lg bg-red-600 text-white font-black hover:bg-red-700 transition mt-2 disabled:opacity-60"
           >
-            Sign Up
+            {loading ? 'Signing up...' : 'Sign Up'}
           </button>
 
           <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
             Already have an account?{' '}
-            <a href="/login" className="text-red-600 font-bold hover:underline">
+            <Link to='/login' className="text-red-600 font-bold hover:underline">
               Login
-            </a>
+            </Link>
           </p>
         </form>
-
       </div>
     </div>
-  )
+    </>)
 }
 
-export default Signup
+export default Signup;

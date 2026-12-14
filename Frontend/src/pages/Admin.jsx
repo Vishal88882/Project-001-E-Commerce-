@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { User, Mail, Phone, MapPin, Edit3, Save, Lock, Eye, EyeOff, LogOut } from 'lucide-react'
+
+const ADMIN_API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/admin`;
 
 const AdminPanel = () => {
     const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -78,7 +80,7 @@ const AdminPanel = () => {
 
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:5000/api/admin/login', {
+            const response = await fetch(`${ADMIN_API_URL}/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -116,7 +118,7 @@ const AdminPanel = () => {
 
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:5000/api/admin/signup', {
+            const response = await fetch(`${ADMIN_API_URL}/signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -158,7 +160,7 @@ const AdminPanel = () => {
 
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:5000/api/admin/update_profile', {
+            const response = await fetch(`${ADMIN_API_URL}/update_profile`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
@@ -220,7 +222,7 @@ const AdminPanel = () => {
 
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:5000/api/admin/change_password', {
+            const response = await fetch(`${ADMIN_API_URL}/change_password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',

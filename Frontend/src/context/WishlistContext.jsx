@@ -23,10 +23,10 @@ import { toast } from 'sonner';
     }
     const RemovedItem = (product) => {
         toast.success("Removed Successfully");
-     const RemoveProduct = wishlist.filter((item) => {
+     const filteredWishlist = wishlist.filter((item) => {
         return item.id !== product.id
      });
-     setWishlist(RemoveProduct);
+     setWishlist(filteredWishlist);
     }
     useEffect(() => {
       localStorage.setItem("wishlist" , JSON.stringify(wishlist))
