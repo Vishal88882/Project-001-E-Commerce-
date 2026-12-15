@@ -62,7 +62,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password" })
     }
     const token = jwt.sign(
-      { email: user.email, role: "user" }, // Data stored inside token (Use "admin" in Admin login)
+      { user: user._id, email: user.email, role: "user" }, // Data stored inside token (Use "admin" in Admin login)
       process.env.JWT_SECRET,         // Secret key from .env
       { expiresIn: "1d" }             // Expiration time
     );

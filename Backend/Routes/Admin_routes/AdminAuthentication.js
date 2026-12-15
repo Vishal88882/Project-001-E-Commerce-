@@ -28,9 +28,12 @@ router.post('/signup', async (req, res) => {
 
     res.status(201).json({
       success: true,
-      data: newAdmin_Profile,
-      hashed_Password: hashedPassword,
-      hashed_admin_code: hashedadmin_code
+      data: {
+        name: newAdmin_Profile.name,
+        email: newAdmin_Profile.email,
+        phone: newAdmin_Profile,
+        location: newAdmin_Profile.location
+      }
     })
 
   }
@@ -56,8 +59,8 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password" })
     }
     const token = jwt.sign(
-      { id: admin._id, email: admin.email, role: "admin" }, 
-      process.env.JWT_SECRET,         
+      { user: admin._id, email: admin.email, role: "admin" },
+      process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
 
