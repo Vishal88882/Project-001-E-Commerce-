@@ -44,7 +44,7 @@ export const deleteAccount = async () => {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ email: JSON.parse(localStorage.getItem("User") || "{}").email }),
+        body: JSON.stringify({ email: JSON.parse(localStorage.getItem("Admin") || "{}").email }),
     });
 
     const data = await response.json();
@@ -56,12 +56,12 @@ export const deleteAccount = async () => {
     return data;
 };
 
-export const updateProfile = async (userData) => {
+export const updateProfile = async (adminData) => {
     const response = await fetch(`${BASE_URL}/update_profile`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(userData)
+        body: JSON.stringify(adminData)
     });
 
     const data = await response.json();

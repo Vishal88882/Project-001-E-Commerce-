@@ -5,7 +5,7 @@ import Products from './pages/User/Products'
 import About from './pages/User/About'
 import Contact from './pages/User/Contact'
 import Cart from './pages/User/Cart'
-import Admin from './pages/Admin/AdminDashboard'
+import AdminProfile from './pages/Admin/AdminProfile'
 import AdminLogin from './pages/Admin/AdminLogin'
 import AdminSignup from './pages/Admin/AdminSignup'
 import Profile from './pages/User/Profile'
@@ -35,7 +35,9 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/adminprofile" element={<AdminProfile />} />
+        <Route path="/adminlogin" element={<AdminLogin />} />
+        <Route path="/adminsignup" element={<AdminSignup />} />
         <Route path="/products" element={<Products />} />
         <Route path="/about" element={< About />} />
         <Route path="/contact" element={<Contact />} />

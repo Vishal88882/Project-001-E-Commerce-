@@ -2,25 +2,25 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { loginAdmin, signupAdmin, deleteAccount, updatePassword, updateProfile } from '../services/AdminAuthService';
 
-export const AuthContext = createContext();
+export const AdminAuthContext = createContext();
 
-const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(() => {
-        return JSON.parse(localStorage.getItem("User")) || null;
+const AdminAuthProvider = ({ children }) => {
+    const [admin, setAdmin] = useState(() => {
+        return JSON.parse(localStorage.getItem("admin")) || null;
     });
 
     useEffect(() => {
-        if (user) {
-            localStorage.setItem("User", JSON.stringify(user));
+        if (admin) {
+            localStorage.setItem("admin", JSON.stringify(admin));
         } else {
-            localStorage.removeItem("User");
+            localStorage.removeItem("admin");
         }
-    }, [user]);
+    }, [admin]);
 
     const login = async (credentials) => {
         try {
-            const data = await loginUser(credentials);
-            setUser(data.user || data);
+            const data = await loginAdmin(credentials);
+            setAdmin(data.admin || data);
             toast.success("Logged In Successfully");
             return true;
         } catch (err) {
@@ -32,10 +32,10 @@ const AuthProvider = ({ children }) => {
     const signup = async (adminData) => {
         try {
             const res = await signupAdmin(adminData);
-            const createdUser = res.data || res.user || res;
+            const createdadmin = res.data || res.admin || res;
 
-            setUser(createdUser);
-            localStorage.setItem("User", JSON.stringify(createdUser));
+            setAdmin(createdadmin);
+            localStorage.setItem("admin", JSON.stringify(createdadmin));
 
             toast.success("Account Created Successfully");
             return true;
@@ -46,16 +46,16 @@ const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
-        setUser(null);
-        localStorage.removeItem("User");
+        setAdmin(null);
+        localStorage.removeItem("admin");
         toast.success("Logged Out Successfully");
     };
 
     const removeAccount = async () => {
         try {
             await deleteAccount();
-            setUser(null);
-            localStorage.removeItem("User");
+            setAdmin(null);
+            localStorage.removeItem("admin");
             toast.success("Account Deleted Successfully");
             return true;
         } catch (err) {
@@ -67,8 +67,8 @@ const AuthProvider = ({ children }) => {
     const saveProfile = async (profileData) => {
         try {
             const data = await updateProfile(profileData);
-            const updatedUser = data.user || data.data || profileData;
-            setUser(updatedUser);
+            const updatedadmin = data.admin || data.data || profileData;
+            setAdmin(updatedadmin);
             toast.success("Profile saved successfully");
             return true;
         }
@@ -90,14 +90,14 @@ const AuthProvider = ({ children }) => {
         };
     }
 
-    const isLoggedIn = Boolean(user);
-    const isAdmin = Boolean(user?.isAdmin);
+    const isLoggedIn = Boolean(admin);
+    const isAdmin = Boolean(admin?.isAdmin);
 
     return (
-        <AuthContext.Provider
+        <AdminAuthContext.Provider
             value={{
-                user,
-                setUser,
+                admin,
+                setAdmin,
                 isLoggedIn,
                 isAdmin,
                 login,
@@ -109,10 +109,10 @@ const AuthProvider = ({ children }) => {
             }}
         >
             {children}
-        </AuthContext.Provider>
+        </AdminAuthContext.Provider>
     );
 };
 
 
-export const useAuth = () => useContext(AuthContext);
-export default AuthProvider;
+export const useAuth = () => useContext(AdminAuthContext);
+export default AdminAuthProvider;

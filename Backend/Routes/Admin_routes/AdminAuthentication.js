@@ -59,7 +59,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password" })
     }
     const token = jwt.sign(
-      { user: admin._id, email: admin.email, role: "admin" },
+      { admin: admin._id, email: admin.email, role: "admin" },
       process.env.JWT_SECRET,
       { expiresIn: "1d" }
     );
@@ -75,24 +75,5 @@ router.post('/login', async (req, res) => {
 
 })
 
-router.delete('/delete_profile', async (req, res) => {
-    try {
-        const { name, email } = req.body;
 
-        const user = await User_Profile.findOne({ email });
-
-        if (!user) {
-            return res.status(401).json({ message: "User didn't found" });
-        }
-
-        await User_Profile.deleteOne({ email })
-        res.status(200).json({
-            message: "User deleted successfully",
-        })
-
-    } catch (error) {
-        return res.status(500).json({ message: "logout failed" })
-    }
-
-})
 export default router;

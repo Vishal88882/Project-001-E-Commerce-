@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import AuthProvider from './context/AuthContext.jsx'
+import AdminAuthProvider from './context/AdminAuthContext.jsx'
 import CartProvider from './context/CartContext.jsx'
 import WishlistProvider from './context/WishlistContext.jsx'
 import ThemeProvider from './context/ThemeContext.jsx'
@@ -12,14 +13,16 @@ import ScrollToTop from './components/ScrollTop.jsx'
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <ThemeProvider>
-      <AuthProvider>
-        <WishlistProvider>
-          <CartProvider>
-            <ScrollToTop />
-            <App />
-          </CartProvider>
-        </WishlistProvider>
-      </AuthProvider>
+      <AdminAuthProvider>
+        <AuthProvider>
+          <WishlistProvider>
+            <CartProvider>
+              <ScrollToTop />
+              <App />
+            </CartProvider>
+          </WishlistProvider>
+        </AuthProvider>
+      </AdminAuthProvider>
     </ThemeProvider>
   </BrowserRouter >
 )
