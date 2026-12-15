@@ -1,5 +1,5 @@
 import express from 'express';
-import corsMiddleware from "./Middleware/corsMiddleware.js";
+import corsMiddleware from "./MiddleWare/corsMiddleware.js";
 
 import dotenv from 'dotenv';
 import connectDB from './Config/db.js';
@@ -20,15 +20,15 @@ app.use(express.json(), corsMiddleware);
 
 connectDB();
 
-app.use('/users', UserAuthentication)
-app.use('/users', UserProfileAndAccount)
+app.use('/api/users', UserAuthentication)
+app.use('/api/users', UserProfileAndAccount)
 
-app.use('/admin', AdminAuthentication)
-app.use('/admin', AdminProfileAndAccount)
+app.use('/api/admin', AdminAuthentication)
+app.use('/api/admin', AdminProfileAndAccount)
 
 // =================================================================Server checking routes=====================================================
 app.get('/api/status', (req, res) => {
-  res.json({ message: 'Server is running and connected to DB!' });
+  res.json({ message: 'Server is running.', database: 'connected' });
 });
 
 app.listen(PORT, () => {

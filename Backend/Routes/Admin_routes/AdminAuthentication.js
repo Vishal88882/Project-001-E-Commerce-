@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 
 import Admin_Profile from "../../Models/Admin_modle.js";
 
-router.post('/api/admin/signup', async (req, res) => {
+router.post('/signup', async (req, res) => {
   try {
 
     const { name, password, email, phone, location, admin_code } = req.body;
@@ -43,30 +43,28 @@ router.post('/api/admin/signup', async (req, res) => {
 })
 
 
-router.post('/api/admin/login', async (req, res) => {
+router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
     const admin = await Admin_Profile.findOne({ email });
-    const ismatch = await bcrypt.compare(password, admin.password)
-
-
     if (!admin) {
-      return res.status(401).json({ message: "Invalid emial or password!" });
+      return res.status(401).json({ message: "Invalid email or password" });
     }
+    const ismatch = await bcrypt.compare(password, admin.password)
     if (!ismatch) {
       return res.status(401).json({ message: "Invalid email or password" })
     }
     const token = jwt.sign(
-      { id: user.username, role: "admin" }, 
+      { id: admin._id, email: admin.email, role: "admin" }, 
       process.env.JWT_SECRET,         
       { expiresIn: "1d" }
     );
 
     res.status(200).json({
-      message: "loggin successfull",
+      message: "Login successful",
       token,
-      user: { id: user.username, name: user.name, email: user.email }
+      admin: { id: admin._id, name: admin.name, email: admin.email, phone: admin.phone, location: admin.location }
     })
   } catch (error) {
     return res.status(500).json({ message: "login failed" })

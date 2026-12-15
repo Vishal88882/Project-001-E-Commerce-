@@ -3,14 +3,14 @@ const router = express.Router();
 import bcrypt from "bcrypt";
 import User_Profile from "../../Models/User_modle.js";
 
-router.post('/api/change_password', async (req, res) => {
+router.post('/change_password', async (req, res) => {
     try {
         const { email, currentPassword, newPassword } = req.body;
 
         const user = await User_Profile.findOne({ email });
 
         if (!user) {
-            return res.status(401).json({ message: "Invalid emial or password!" });
+            return res.status(401).json({ message: "Invalid email or current password" });
         }
 
         const ismatch = await bcrypt.compare(currentPassword, user.password)
@@ -23,13 +23,8 @@ router.post('/api/change_password', async (req, res) => {
 
         await User_Profile.updateOne({ email }, { $set: { password: hashedPassword } })
 
-        const checking = await bcrypt.compare(currentPassword, user.password)
-
-        if (!checking) (
-            console.log("same hai")
-        )
         res.status(200).json({
-            message: "password changed",
+            message: "Password changed successfully",
         })
 
     } catch (error) {
@@ -38,7 +33,7 @@ router.post('/api/change_password', async (req, res) => {
 
 })
 
-router.post('/api/update_profile', async (req, res) => {
+router.post('/update_profile', async (req, res) => {
     try {
         const { name, email, phone, location } = req.body;
 
@@ -51,7 +46,8 @@ router.post('/api/update_profile', async (req, res) => {
         await User_Profile.updateMany({ email }, { $set: { name, email, phone, location } })
 
         res.status(200).json({
-            message: "User_Profile updated successfull",
+            message: "Profile updated successfully",
+            user: { name, email, phone, location },
         })
 
     } catch (error) {
@@ -61,7 +57,7 @@ router.post('/api/update_profile', async (req, res) => {
 })
 
 
-router.post('/api/delete_profile', async (req, res) => {
+router.delete('/delete_profile', async (req, res) => {
     try {
         const { name, email } = req.body;
 

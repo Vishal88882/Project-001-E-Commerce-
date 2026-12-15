@@ -1,10 +1,10 @@
 import express from "express";
 const router = express.Router();
 import bcrypt from "bcrypt";
-import Admin_Profile from "../../Models/User_modle.js";
+import Admin_Profile from "../../Models/Admin_modle.js";
 
 
-router.post('/api/admin/update_profile', async (req, res) => {
+router.post('/update_profile', async (req, res) => {
   try {
     const { name, email, phone, location } = req.body;
 
@@ -17,7 +17,8 @@ router.post('/api/admin/update_profile', async (req, res) => {
     await Admin_Profile.updateMany({ email }, { $set: { name, phone, location } })
 
     res.status(200).json({
-      message: "User_Profile updated successfull",
+      message: "Admin profile updated successfully",
+      admin: { name, email, phone, location },
     })
 
   } catch (error) {
@@ -27,14 +28,14 @@ router.post('/api/admin/update_profile', async (req, res) => {
 })
 
 
-router.post('/api/admin/change_password', async (req, res) => {
+router.post('/change_password', async (req, res) => {
   try {
     const { email, currentPassword, newPassword } = req.body;
 
     const admin = await Admin_Profile.findOne({ email });
 
     if (!admin) {
-      return res.status(401).json({ message: "Invalid emial or password!" });
+      return res.status(401).json({ message: "Invalid email or password" });
     }
 
     const ismatch = await bcrypt.compare(currentPassword, admin.password)
