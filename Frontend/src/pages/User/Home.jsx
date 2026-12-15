@@ -1,10 +1,10 @@
 
  import React, { useContext, useEffect, useState } from 'react'
-import { ThemeContext } from '../context/ThemeContext';
+import { ThemeContext } from '../../context/ThemeContext';
 import { data } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { CartContext } from '../context/CartContext';
-import Carousel from '../components/Carousel';
+import { CartContext } from '../../context/CartContext';
+import Carousel from '../../components/Carousel';
 import { ArrowLeftCircle } from 'lucide-react';
 
 const Home = () => {

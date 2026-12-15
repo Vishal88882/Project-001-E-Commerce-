@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { User, Mail, Phone, MapPin, Edit3, Save, Lock, Eye, EyeOff, LogOut, Trash } from 'lucide-react';
 
 const Profile = () => {

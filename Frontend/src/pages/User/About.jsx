@@ -2,7 +2,7 @@
  
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
-import { ThemeContext } from "../context/ThemeContext";
+import { ThemeContext } from "../../context/ThemeContext";
 
 const About = () => {
   const {theme} = useContext(ThemeContext);

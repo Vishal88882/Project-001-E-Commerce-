@@ -1,9 +1,9 @@
 
 import { useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Card from '../components/Card';
-import { ThemeContext } from '../context/ThemeContext';
-import { CartContext } from '../context/CartContext';
+import Card from '../../components/Card';
+import { ThemeContext } from '../../context/ThemeContext';
+import { CartContext } from '../../context/CartContext';
 
 
 const ProductsDetails = () => {

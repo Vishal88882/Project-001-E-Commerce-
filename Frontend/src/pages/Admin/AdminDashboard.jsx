@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { User, Mail, Phone, MapPin, Edit3, Save, Lock, Eye, EyeOff, LogOut } from 'lucide-react'
+import { useAusth } from '../../context/AdminAuthContext'
 
 const ADMIN_API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/admin`;
 

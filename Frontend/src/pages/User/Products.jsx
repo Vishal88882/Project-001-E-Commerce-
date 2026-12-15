@@ -1,8 +1,8 @@
 
 import { useContext, useEffect , useState } from "react"
-import Card from "../components/Card";
-import SearchFilter from "../components/SearchFilter";
-import { ThemeContext } from "../context/ThemeContext";
+import Card from "../../components/Card";
+import SearchFilter from "../../components/SearchFilter";
+import { ThemeContext } from "../../context/ThemeContext";
 
  
 

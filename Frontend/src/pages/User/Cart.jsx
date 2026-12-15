@@ -1,8 +1,8 @@
 
 import { useContext } from "react";
-import { CartContext } from "../context/CartContext";
+import { CartContext } from "../../context/CartContext";
 import { Link } from "react-router-dom";
-import { ThemeContext } from '../context/ThemeContext';
+import { ThemeContext } from '../../context/ThemeContext';
 
 const CartPage = () => {
  const {Cart , AddQuantity , RemoveQuantity , RemoveProduct} = useContext(CartContext);

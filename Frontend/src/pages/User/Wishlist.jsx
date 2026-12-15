@@ -1,15 +1,15 @@
 
 import React, { useContext } from 'react'
-import { WishlistContext } from '../context/WishlistContext'
+import { WishlistContext } from '../../context/WishlistContext'
 import { Link } from 'react-router-dom'
-import { CartContext } from '../context/CartContext'
-import { ThemeContext } from '../context/ThemeContext'
+import { CartContext } from '../../context/CartContext'
+import { ThemeContext } from '../../context/ThemeContext'
 
 const Wishlist = () => {
 
   const { wishlist, handleWishlist, RemovedItem } = useContext(WishlistContext);
   const { handleCart } = useContext(CartContext);
-  const {theme} = useContext(ThemeContext);
+  const { theme } = useContext(ThemeContext);
 
   return (
 
@@ -45,17 +45,17 @@ const Wishlist = () => {
         <div className="mx-auto max-w-7xl">
 
           <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div>
-              <div className="mb-2 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-2xl text-purple-600"> ♡</div>
-                     <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-600">  Your Collection </p>
-                  <h1 className="text-3xl sm:text-4xl font-black dark:text-white text-zinc-900"> My Wishlist </h1>
-                </div>
+            <div className="mb-2 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-2xl text-purple-600"> ♡</div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-600">  Your Collection </p>
+                <h1 className="text-3xl sm:text-4xl font-black dark:text-white text-zinc-900"> My Wishlist </h1>
               </div>
-
-              <p className="ml-1 text-sm font-medium dark:text-white  text-zinc-500">
-         {wishlist.length} {wishlist.length === 1 ? 'item' : 'items'} saved </p>
             </div>
+
+            <p className="ml-1 text-sm font-medium dark:text-white  text-zinc-500">
+              {wishlist.length} {wishlist.length === 1 ? 'item' : 'items'} saved </p>
+          </div>
             <Link
               to="/products"
               className="w-fit rounded-xl border border-purple-200 bg-purple-50 px-5 py-3 text-sm font-bold text-purple-600 transition duration-300 hover:bg-purple-600 hover:text-white"
